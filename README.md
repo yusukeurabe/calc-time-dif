@@ -12,7 +12,7 @@ A visual time-difference converter for two cities. Two aligned, infinitely scrol
 - Day (amber) / night (purple) coloring, date bands with weekday labels, bold midnight dividers
 - Effectively infinite horizontal scrolling through days, plus a date picker to jump
 - Draggable cursor (15-minute snap), tap-to-pick, and direct time input
-- DST-correct everywhere via the browser's built-in `Intl` API (e.g. Japan ↔ Vancouver switches between −16 h and −17 h automatically)
+- Time differences follow the browser's built-in `Intl` time-zone data, including daylight-saving transitions and changes to local rules
 - 23 selectable major cities, swap button, time-difference badge
 - Dark mode by default, with a light/dark theme toggle
 - English / Japanese UI toggle, 24-hour format, settings persisted in `localStorage`

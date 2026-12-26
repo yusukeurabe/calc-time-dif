@@ -4,6 +4,9 @@ import { zonedParts, offsetMinutes, zonedTimeToUtc, floorToZonedHour, startOfZon
 
 const TOKYO = 'Asia/Tokyo';
 const VAN = 'America/Vancouver';
+// Vancouver stopped changing its clocks after March 2026. Use its last fall-back.
+// https://www.iana.org/time-zones/releases/2026b
+const VAN_FALL_BACK = { year: 2025, month: 11, day: 2 };
 
 test('zonedParts: UTC 2026-06-12T02:00Z is Tokyo 11:00', () => {
   const p = zonedParts(Date.UTC(2026, 5, 12, 2, 0), TOKYO);
@@ -23,7 +26,7 @@ test('offsetMinutes: Tokyo is always UTC+9', () => {
   assert.equal(offsetMinutes(Date.UTC(2026, 6, 15), TOKYO), 540);
 });
 
-test('offsetMinutes: Vancouver is PST (-480) in winter, PDT (-420) in summer', () => {
+test('offsetMinutes: Vancouver was UTC-8 in January 2026 and UTC-7 in July', () => {
   assert.equal(offsetMinutes(Date.UTC(2026, 0, 15), VAN), -480);
   assert.equal(offsetMinutes(Date.UTC(2026, 6, 15), VAN), -420);
 });
@@ -71,11 +74,11 @@ test('startOfZonedDay / nextZonedMidnight: normal 24h day', () => {
 test('nextZonedMidnight: spring-forward day is 23h, fall-back day is 25h', () => {
   const mar8 = zonedTimeToUtc({ year: 2026, month: 3, day: 8 }, VAN);
   assert.equal(nextZonedMidnight(mar8, VAN) - mar8, 23 * 3600000);
-  const nov1 = zonedTimeToUtc({ year: 2026, month: 11, day: 1 }, VAN);
-  assert.equal(nextZonedMidnight(nov1, VAN) - nov1, 25 * 3600000);
+  const fallBack = zonedTimeToUtc(VAN_FALL_BACK, VAN);
+  assert.equal(nextZonedMidnight(fallBack, VAN) - fallBack, 25 * 3600000);
 });
 
-test('offsetDiffHours: Vancouver vs Tokyo is -16 in summer, -17 in winter', () => {
+test('offsetDiffHours: Vancouver vs Tokyo was -16 in July 2026 and -17 in January', () => {
   assert.equal(offsetDiffHours(Date.UTC(2026, 6, 15), TOKYO, VAN), -16);
   assert.equal(offsetDiffHours(Date.UTC(2026, 0, 15), TOKYO, VAN), -17);
 });
@@ -105,10 +108,11 @@ test('hourCells: DST spring-forward day has 23 cells and skips hour 2', () => {
 });
 
 test('hourCells: DST fall-back day has 25 cells and repeats hour 1', () => {
-  const start = zonedTimeToUtc({ year: 2026, month: 11, day: 1 }, VAN);
+  const start = zonedTimeToUtc(VAN_FALL_BACK, VAN);
   const cells = hourCells(start, nextZonedMidnight(start, VAN), VAN);
   assert.equal(cells.length, 25);
   assert.deepEqual(cells.slice(0, 4).map((c) => c.hour), [0, 1, 1, 2]);
+  assert.equal(cells[2].utc - cells[1].utc, 3600000);
 });
 
 test('hourCells: day/night flags flip at 6:00 and 18:00', () => {
